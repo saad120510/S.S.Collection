@@ -1,3 +1,4 @@
+
 import { db } from "./firebase.js";
 
 import {
@@ -6,39 +7,57 @@ import {
     addDoc,
     serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-let cart = [];
 
-// --------------------
-// Add To Cart
-// --------------------
+// ===============================
+// GLOBAL VARIABLES
+// ===============================
+
+let cart = [];
+let allProducts = [];
+
+// ===============================
+// HELPER FUNCTION
+// ===============================
+
+function escapeHTML(value = "") {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+// ===============================
+// ADD TO CART
+// ===============================
 
 function addToCart(name, price, image) {
 
     const existingItem = cart.find(item => item.name === name);
 
     if (existingItem) {
-
         existingItem.quantity++;
-
     } else {
-
         cart.push({
             name,
-            price,
+            price: Number(price),
             image,
             quantity: 1
         });
-
     }
 
     showCart();
-
 }
 
-// --------------------
-// Show Cart
-// --------------------
+// ===============================
+// SHOW CART
+// ===============================
+
 function showCart() {
+
+    const cartItems = document.getElementById("cartItems");
 
     let html = "";
     let total = 0;
@@ -46,13 +65,9 @@ function showCart() {
     if (cart.length === 0) {
 
         html = `
-        <div style="
-            text-align:center;
-            padding:40px;
-            color:#999;
-            font-size:22px;">
-            🛒 Your cart is empty
-        </div>
+            <div style="text-align:center;padding:40px;color:#999;">
+                🛒 Your cart is empty
+            </div>
         `;
 
     } else {
@@ -62,58 +77,65 @@ function showCart() {
             total += item.price * item.quantity;
 
             html += `
-            <div class="cart-item">
+                <div class="cart-item">
 
-                <img src="${item.image}" alt="${item.name}">
+                    <img src="${escapeHTML(item.image)}"
+                         alt="${escapeHTML(item.name)}">
 
-                <div class="cart-info">
+                    <div class="cart-info">
 
-                    <h3>${item.name}</h3>
+                        <h3>${escapeHTML(item.name)}</h3>
 
-                    <p>₹${item.price}</p>
+                        <p>₹${item.price}</p>
 
-                    <div class="quantity-box">
+                        <div class="quantity-box">
 
-                        <button onclick="decreaseQuantity(${index})">−</button>
+                            <button onclick="decreaseQuantity(${index})">−</button>
 
-                        <span>${item.quantity}</span>
+                            <span>${item.quantity}</span>
 
-                        <button onclick="increaseQuantity(${index})">+</button>
+                            <button onclick="increaseQuantity(${index})">+</button>
+
+                        </div>
 
                     </div>
 
+                    <button class="remove-btn"
+                        onclick="removeItem(${index})">
+                        ✖
+                    </button>
+
                 </div>
-
-                <button class="remove-btn"
-                    onclick="removeItem(${index})">
-                    ✖
-                </button>
-
-            </div>
             `;
 
         });
 
     }
 
-    document.getElementById("cartItems").innerHTML = html;
-    document.getElementById("total").innerHTML = `Total ₹${total}`;
+    cartItems.innerHTML = html;
+
+    document.getElementById("total").innerText =
+        `Total ₹${total}`;
 
 }
 
-// --------------------
-// remove Cart
-// --------------------
+// ===============================
+// REMOVE CART ITEM
+// ===============================
 
-function removeItem(index){
+function removeItem(index) {
 
-    cart.splice(index,1);
+    cart.splice(index, 1);
 
     showCart();
 
 }
 
-function increaseQuantity(index){
+// ===============================
+// INCREASE QUANTITY
+// ===============================
+
+function increaseQuantity(index) {
 
     cart[index].quantity++;
 
@@ -121,25 +143,25 @@ function increaseQuantity(index){
 
 }
 
-function decreaseQuantity(index){
+// ===============================
+// DECREASE QUANTITY
+// ===============================
 
-    if(cart[index].quantity > 1){
+function decreaseQuantity(index) {
 
+    if (cart[index].quantity > 1) {
         cart[index].quantity--;
-
-    }else{
-
-        cart.splice(index,1);
-
+    } else {
+        cart.splice(index, 1);
     }
 
     showCart();
 
 }
 
-// --------------------
-// Checkout
-// --------------------
+// ===============================
+// CHECKOUT
+// ===============================
 
 async function checkout() {
 
@@ -148,75 +170,107 @@ async function checkout() {
         return;
     }
 
-    const name = document.getElementById("customerName").value.trim();
-    const phone = document.getElementById("customerPhone").value.trim();
-    const address = document.getElementById("customerAddress").value.trim();
+    const nameInput = document.getElementById("customerName");
+    const phoneInput = document.getElementById("customerPhone");
+    const addressInput = document.getElementById("customerAddress");
 
-    if (!name || !phone || !address) {
-        alert("Please fill all customer details.");
+    if (!nameInput || !phoneInput || !addressInput) {
+        alert("Customer details fields are missing from your HTML.");
         return;
     }
 
-    let total = 0;
+    const customerName = nameInput.value.trim();
+    const customerPhone = phoneInput.value.trim();
+    const customerAddress = addressInput.value.trim();
 
-    let msg = "🛍️ *NEW ORDER*%0A%0A";
+    if (!customerName || !customerPhone || !customerAddress) {
+        alert("Please enter your name, phone number and address.");
+        return;
+    }
 
-    msg += `👤 Name: ${name}%0A`;
-    msg += `📞 Phone: ${phone}%0A`;
-    msg += `📍 Address: ${address}%0A%0A`;
+    if (!/^[0-9]{10}$/.test(customerPhone)) {
+        alert("Please enter a valid 10-digit mobile number.");
+        return;
+    }
 
-    msg += "📦 *Products:*%0A";
+    const total = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    );
 
-    cart.forEach(item => {
+    const orderItems = cart.map(item => ({ ...item }));
 
-        msg += `• ${item.name}%0A`;
-        msg += `Qty: ${item.quantity}%0A`;
+    let msg = `Hello S.S.COLLECTION!%0A%0A`;
+    msg += `*NEW ORDER*%0A%0A`;
+
+    msg += `Customer Name: ${encodeURIComponent(customerName)}%0A`;
+    msg += `Phone: ${encodeURIComponent(customerPhone)}%0A`;
+    msg += `Address: ${encodeURIComponent(customerAddress)}%0A%0A`;
+
+    msg += `*ORDER DETAILS*%0A%0A`;
+
+    orderItems.forEach(item => {
+
+        msg += `Product: ${encodeURIComponent(item.name)}%0A`;
         msg += `Price: ₹${item.price}%0A`;
-        msg += `Image: ${item.image}%0A%0A`;
-
-        total += item.price * item.quantity;
+        msg += `Quantity: ${item.quantity}%0A`;
+        msg += `Image: ${encodeURIComponent(item.image)}%0A%0A`;
 
     });
 
-    msg += `💰 Total: ₹${total}`;
+    msg += `Total: ₹${total}`;
 
-    const order = {
-        customerName: name,
-        customerPhone: phone,
-        customerAddress: address,
-        items: cart,
-        total: total,
-        createdAt: serverTimestamp()
-    };
+    // Open WhatsApp before awaiting Firebase
+    const whatsappWindow = window.open("about:blank", "_blank");
 
     try {
 
-        await addDoc(collection(db, "orders"), order);
+        await addDoc(collection(db, "orders"), {
 
-        window.open(
-            `https://wa.me/919662581023?text=${msg}`
-        );
+            customerName,
+            customerPhone,
+            customerAddress,
+            items: orderItems,
+            total,
+            status: "Pending",
+            createdAt: serverTimestamp()
 
-        alert("✅ Order Placed Successfully!");
+        });
+
+        const whatsappURL =
+            `https://wa.me/919662581023?text=${msg}`;
+
+        if (whatsappWindow) {
+            whatsappWindow.location.href = whatsappURL;
+        } else {
+            window.location.href = whatsappURL;
+        }
+
+        alert("Order saved successfully!");
 
         cart = [];
         showCart();
 
-        document.getElementById("customerName").value = "";
-        document.getElementById("customerPhone").value = "";
-        document.getElementById("customerAddress").value = "";
+        nameInput.value = "";
+        phoneInput.value = "";
+        addressInput.value = "";
 
     } catch (error) {
 
-        console.error(error);
-        alert("Failed to place order.");
+        console.error("Checkout error:", error);
+
+        if (whatsappWindow) {
+            whatsappWindow.close();
+        }
+
+        alert("Order could not be saved. Please try again.");
 
     }
 
 }
-// --------------------
-// Product Popup
-// --------------------
+
+// ===============================
+// PRODUCT POPUP
+// ===============================
 
 function openPopup(product) {
 
@@ -228,9 +282,9 @@ function openPopup(product) {
         "₹" + product.price;
 
     document.getElementById("popupCategory").innerText =
-        "Category : " + product.category;
-    
-        document.getElementById("popupDescription").innerText =
+        "Category: " + product.category;
+
+    document.getElementById("popupDescription").innerText =
         product.description || "Premium quality product from SS COLLECTION.";
 
     document.getElementById("popupCartBtn").onclick = function () {
@@ -254,7 +308,7 @@ function closePopup() {
     document.getElementById("productPopup").style.display = "none";
 
 }
-// Close popup when clicking outside
+
 function outsideClose(event) {
 
     if (event.target.id === "productPopup") {
@@ -263,103 +317,29 @@ function outsideClose(event) {
 
 }
 
-// Close popup with ESC key
-document.addEventListener("keydown", function(event){
+document.addEventListener("keydown", function(event) {
 
-    if(event.key === "Escape"){
-
+    if (event.key === "Escape") {
         closePopup();
-
+        closeQuickView();
     }
 
 });
-// --------------------
-// Filter Products
-// --------------------
 
-function filterProducts(category, event) {
+// ===============================
+// QUICK VIEW
+// ===============================
 
-    const cards = document.querySelectorAll(".card");
-
-    cards.forEach(card => {
-
-        if (category === "all") {
-
-            card.style.display = "block";
-
-        } else {
-
-            if (card.classList.contains(category)) {
-                card.style.display = "block";
-            } else {
-                card.style.display = "none";
-            }
-
-        }
-
-    });
-
-    document
-        .querySelectorAll(".category-buttons button")
-        .forEach(btn => btn.classList.remove("active"));
-
-    if (event) {
-        event.target.classList.add("active");
-    }
-
-}
-
-function searchProducts(){
-
-    const value = document
-        .getElementById("searchInput")
-        .value
-        .toLowerCase();
-
-    const cards = document.querySelectorAll(".card");
-
-    cards.forEach(card=>{
-
-        const name = card.querySelector("h3")
-            .innerText
-            .toLowerCase();
-
-        if(name.includes(value)){
-
-            card.style.display="block";
-
-        }else{
-
-            card.style.display="none";
-
-        }
-
-    });
-
-}
-
-function toggleWishlist(button){
-
-    if(button.classList.contains("active")){
-
-        button.classList.remove("active");
-        button.innerHTML = "♡";
-
-    }else{
-
-        button.classList.add("active");
-        button.innerHTML = "♥";
-
-    }
-
-}
-function openQuickView(name, price, image){
+function openQuickView(name, price, image) {
 
     document.getElementById("quickImage").src = image;
-    document.getElementById("quickName").innerHTML = name;
-    document.getElementById("quickPrice").innerHTML = "₹" + price;
 
-    document.getElementById("quickCart").onclick = function(){
+    document.getElementById("quickName").innerText = name;
+
+    document.getElementById("quickPrice").innerText =
+        "₹" + price;
+
+    document.getElementById("quickCart").onclick = function () {
 
         addToCart(name, price, image);
 
@@ -371,122 +351,346 @@ function openQuickView(name, price, image){
 
 }
 
-function closeQuickView(){
+function closeQuickView() {
 
     document.getElementById("quickView").style.display = "none";
 
 }
 
-// --------------------
-// Load Products
-// --------------------
+// ===============================
+// WISHLIST
+// ===============================
 
-async function loadProducts() {
+function toggleWishlist(button) {
 
-    const productsContainer = document.getElementById("productsContainer");
+    if (button.classList.contains("active")) {
 
-    productsContainer.innerHTML = "<h2>Loading Products...</h2>";
+        button.classList.remove("active");
+        button.innerHTML = "♡";
 
-    const querySnapshot = await getDocs(
-        collection(db, "products")
-    );
+    } else {
 
-    productsContainer.innerHTML = "";
+        button.classList.add("active");
+        button.innerHTML = "♥";
 
-    querySnapshot.forEach((doc) => {
+    }
 
-        const product = doc.data();
+}
 
- productsContainer.innerHTML += `
+// ===============================
+// FILTER PRODUCTS
+// ===============================
 
-<div class="card ${product.category.trim().toLowerCase()}"
+function filterProducts(category, event) {
 
-onclick='openPopup(${JSON.stringify(product)})'>
+    const cards = document.querySelectorAll(".card");
 
-<div class="image-box">
+    cards.forEach(card => {
 
-    <span class="badge">NEW</span>
+        if (category === "all" ||
+            card.classList.contains(category)) {
 
-    <button class="wishlist-btn"
-        onclick="toggleWishlist(this)">
-        ♡
-    </button>
+            card.style.display = "block";
 
-    <img
-        src="${product.image}"
-        alt="${product.name}"
-        loading="lazy"
-        onclick="openQuickView('${product.name}',${product.price},'${product.image}')">
+        } else {
 
-</div>
+            card.style.display = "none";
 
-    <div class="card-content">
+        }
 
-        <h3>${product.name}</h3>
+    });
 
-        <p class="price">₹${product.price}</p>
+    document.querySelectorAll(".category-buttons button")
+        .forEach(btn => btn.classList.remove("active"));
 
-        <button onclick="addToCart('${product.name}', ${product.price}, '${product.image}')">
-            🛒 Add To Cart
-        </button>
+    if (event) {
+        event.target.classList.add("active");
+    }
 
-    </div>
+}
 
-</div>
+// ===============================
+// SEARCH PRODUCTS
+// ===============================
 
-`;
+function searchProducts() {
+
+    const value = document.getElementById("searchInput")
+        .value.toLowerCase();
+
+    const cards = document.querySelectorAll(".card");
+
+    cards.forEach(card => {
+
+        const name = card.querySelector("h3")
+            .innerText.toLowerCase();
+
+        card.style.display =
+            name.includes(value) ? "block" : "none";
+
     });
 
 }
-// Back To Top Button
+
+// ===============================
+// SHARE PRODUCT
+// ===============================
+
+async function shareProduct(productId, productName) {
+
+    const productUrl =
+        `${window.location.origin}${window.location.pathname}?product=${encodeURIComponent(productId)}`;
+
+    try {
+
+        if (navigator.share) {
+
+            await navigator.share({
+                title: productName,
+                text: `Check out ${productName} at S.S.COLLECTION!`,
+                url: productUrl
+            });
+
+        } else {
+
+            const whatsappText =
+                `Check out ${productName} at S.S.COLLECTION!\n${productUrl}`;
+
+            window.open(
+                `https://wa.me/?text=${encodeURIComponent(whatsappText)}`,
+                "_blank"
+            );
+
+        }
+
+    } catch (error) {
+
+        if (error.name !== "AbortError") {
+            console.error("Share error:", error);
+        }
+
+    }
+
+}
+
+// ===============================
+// LOAD PRODUCTS
+// ===============================
+
+async function loadProducts() {
+
+    const productsContainer =
+        document.getElementById("productsContainer");
+
+    productsContainer.innerHTML = "<h2>Loading Products...</h2>";
+
+    try {
+
+        const snapshot = await getDocs(
+            collection(db, "products")
+        );
+
+        allProducts = [];
+
+        snapshot.forEach(productDoc => {
+
+            allProducts.push({
+                id: productDoc.id,
+                ...productDoc.data()
+            });
+
+        });
+
+        productsContainer.innerHTML = "";
+
+        if (allProducts.length === 0) {
+
+            productsContainer.innerHTML =
+                "<h2>No Products Available</h2>";
+
+            return;
+
+        }
+
+        allProducts.forEach(product => {
+
+            const card = document.createElement("div");
+
+            const category =
+                String(product.category || "").trim().toLowerCase();
+
+            card.className = `card ${category}`;
+
+            const imageBox = document.createElement("div");
+            imageBox.className = "image-box";
+
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.innerText = "NEW";
+
+            const wishlist = document.createElement("button");
+            wishlist.className = "wishlist-btn";
+            wishlist.innerHTML = "♡";
+            wishlist.addEventListener("click", event => {
+                event.stopPropagation();
+                toggleWishlist(wishlist);
+            });
+
+            const image = document.createElement("img");
+            image.src = product.image;
+            image.alt = product.name;
+            image.loading = "lazy";
+
+            image.addEventListener("click", event => {
+                event.stopPropagation();
+                openQuickView(
+                    product.name,
+                    product.price,
+                    product.image
+                );
+            });
+
+            imageBox.append(badge, wishlist, image);
+
+            const content = document.createElement("div");
+            content.className = "card-content";
+
+            const name = document.createElement("h3");
+            name.innerText = product.name;
+
+            const price = document.createElement("p");
+            price.className = "price";
+            price.innerText = "₹" + product.price;
+
+            const cartButton = document.createElement("button");
+            cartButton.innerText = "🛒 Add To Cart";
+
+            cartButton.addEventListener("click", event => {
+                event.stopPropagation();
+
+                addToCart(
+                    product.name,
+                    product.price,
+                    product.image
+                );
+            });
+
+            const shareButton = document.createElement("button");
+            shareButton.className = "share-product-btn";
+            shareButton.innerHTML = "<span>↗</span> Share Product";
+
+            shareButton.addEventListener("click", event => {
+                event.stopPropagation();
+
+                shareProduct(product.id, product.name);
+            });
+
+            content.append(
+                name,
+                price,
+                cartButton,
+                shareButton
+            );
+
+            card.append(imageBox, content);
+
+            card.addEventListener("click", () => {
+                openPopup(product);
+            });
+
+            productsContainer.appendChild(card);
+
+        });
+
+        // Open product directly from shared link
+
+        const sharedProductId =
+            new URLSearchParams(window.location.search)
+                .get("product");
+
+        if (sharedProductId) {
+
+            const selectedProduct = allProducts.find(
+                product => product.id === sharedProductId
+            );
+
+            if (selectedProduct) {
+
+                openPopup(selectedProduct);
+
+            } else {
+
+                alert("Sorry! This product is no longer available.");
+
+            }
+
+        }
+
+    } catch (error) {
+
+        console.error("Product loading error:", error);
+
+        productsContainer.innerHTML =
+            "<h2>Unable to load products. Please refresh.</h2>";
+
+    }
+
+}
+
+// ===============================
+// BACK TO TOP
+// ===============================
 
 window.onscroll = function () {
 
     const btn = document.getElementById("topBtn");
 
-    if (document.documentElement.scrollTop > 300) {
+    if (!btn) return;
 
-        btn.style.display = "block";
-
-    } else {
-
-        btn.style.display = "none";
-
-    }
+    btn.style.display =
+        document.documentElement.scrollTop > 300
+            ? "block"
+            : "none";
 
 };
 
 function topFunction() {
 
     window.scrollTo({
-
         top: 0,
-
         behavior: "smooth"
-
     });
 
 }
-// --------------------
-// Make Functions Global
-// --------------------
+
+// ===============================
+// MAKE FUNCTIONS GLOBAL
+// ===============================
 
 window.addToCart = addToCart;
 window.checkout = checkout;
+
 window.filterProducts = filterProducts;
 window.removeItem = removeItem;
 window.increaseQuantity = increaseQuantity;
 window.decreaseQuantity = decreaseQuantity;
+
 window.searchProducts = searchProducts;
 window.toggleWishlist = toggleWishlist;
+
 window.openPopup = openPopup;
 window.closePopup = closePopup;
+window.outsideClose = outsideClose;
+
 window.openQuickView = openQuickView;
 window.closeQuickView = closeQuickView;
-window.outsideClose = outsideClose;
-window.topFunction = topFunction;
-// --------------------
-// Start Website
-// --------------------
 
+window.shareProduct = shareProduct;
+window.topFunction = topFunction;
+
+// ===============================
+// START WEBSITE
+// ===============================
+
+showCart();
 loadProducts();
