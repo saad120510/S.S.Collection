@@ -1296,3 +1296,27 @@ box-shadow:0 0 15px rgba(255,215,0,.25);
 color:#888;
 
 }
+/* SHARE PRODUCT BUTTON */
+
+.share-product-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    background: transparent;
+    color: #FFD700;
+    border: 1px solid #FFD700;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.share-product-btn:hover {
+    background: #FFD700;
+    color: #000;
+}
+
+.share-product-btn span {
+    font-size: 18px;
+    margin-right: 5px;
+}
