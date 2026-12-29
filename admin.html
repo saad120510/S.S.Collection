@@ -1,230 +1,251 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.S.COLLECTION</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <title>S.S.COLLECTION | Premium Watches, Shoes & Fashion Accessories</title>
 
-<title>SS Collection Admin</title>
+    <meta name="description" content="Explore S.S.COLLECTION – discover stylish watches, shoes, slippers, sunglasses, bags and fashion accessories. Find your favourite collection today.">
 
-<link rel="stylesheet" href="style.css">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="S.S.COLLECTION">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://saad120510.github.io/S.S.Collection/">
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: Arial, sans-serif;
-}
+<!-- Open Graph: Social Media Sharing -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="S.S.COLLECTION - Luxury Fashion Collection">
+<meta property="og:description" content="Discover premium watches, footwear, sunglasses and modern fashion accessories.">
+<meta property="og:url" content="https://saad120510.github.io/S.S.Collection/">
 
-body {
-    background: #0f172a;
-    padding: 30px;
-    color: white;
-}
-
-.admin {
-    max-width: 1200px;
-    margin: auto;
-    background: #1e293b;
-    padding: 30px;
-    border-radius: 18px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.4);
-}
-
-h2 {
-    text-align: center;
-    margin-bottom: 25px;
-}
-
-.section-title {
-    margin: 35px 0 20px;
-}
-
-input, select, textarea {
-    width: 100%;
-    padding: 14px;
-    margin: 10px 0;
-    border: none;
-    border-radius: 10px;
-    background: #334155;
-    color: white;
-    font-size: 15px;
-}
-
-input::placeholder, textarea::placeholder {
-    color: #cbd5e1;
-}
-
-button {
-    padding: 13px;
-    border: none;
-    border-radius: 10px;
-    cursor: pointer;
-    font-weight: bold;
-    transition: .3s;
-}
-
-button:hover {
-    transform: scale(1.03);
-}
-
-#saveBtn {
-    width: 100%;
-    background: #16a34a;
-    color: white;
-    margin-top: 10px;
-}
-
-.logout-btn {
-    width: 100%;
-    background: #ef4444;
-    color: white;
-    margin-bottom: 20px;
-}
-
-.product-card {
-    background: #334155;
-    padding: 20px;
-    border-radius: 15px;
-    margin: 20px 0;
-    box-shadow: 0 5px 15px rgba(0,0,0,.3);
-}
-
-.product-card img {
-    width: 120px;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 12px;
-}
-
-.admin-image-gallery,
-.image-preview {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin: 15px 0;
-}
-
-.image-preview img {
-    width: 95px;
-    height: 95px;
-    object-fit: cover;
-    border-radius: 10px;
-    border: 2px solid #cbd5e1;
-}
-
-#imageHelp {
-    display: block;
-    color: #cbd5e1;
-    font-size: 13px;
-    margin: 5px 0 10px;
-}
-
-#products, #orders {
-    margin-top: 20px;
-}
-
-hr {
-    border: none;
-    height: 1px;
-    background: #475569;
-    margin: 30px 0;
-}
-
-@media (max-width: 600px) {
-    body {
-        padding: 12px;
-    }
-
-    .admin {
-        padding: 18px;
-    }
-
-    .product-card {
-        padding: 15px;
-    }
-}
-</style>
-
+<!-- Browser Theme -->
+<meta name="theme-color" content="#000000">
 </head>
 
 <body>
 
-<div class="admin">
+    <!-- HEADER -->
 
-    <h2>🛍️ SS COLLECTION ADMIN PANEL</h2>
+    <header>
 
-    <button class="logout-btn" onclick="logout()">
-        Logout
-    </button>
+        <div class="logo">
+            <h1>S.S.COLLECTION</h1>
+            <p>Luxury Fashion Collection</p>
+        </div>
 
-    <input type="hidden" id="productId">
+        <nav>
+            <a href="#">Home</a>
+            <a href="#products">Products</a>
+            <a href="#cart">Cart</a>
 
-    <input
-        type="file"
-        id="image"
-        accept="image/*"
-        multiple
-    >
+            <a href="https://www.instagram.com/s.s.collection1023/" target="_blank">
+                Instagram
+            </a>
+        </nav>
 
-    <small id="imageHelp">
-        Select multiple product photos. You can select several images together.
-    </small>
+    </header>
 
-    <div id="imagePreview" class="image-preview"></div>
+    <!-- HERO -->
 
-    <input
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="premium">
+                ✦ WELCOME TO S.S.COLLECTION ✦
+            </div>
+
+            <h2>
+                Luxury Accessories Crafted For Style
+            </h2>
+
+            <p class="hero-text">
+
+                Welcome to S.S.COLLECTION.
+
+                Discover premium watches, luxury footwear,
+                designer sunglasses and modern accessories.
+
+                Each piece is selected to create an elegant,
+                premium and timeless look.
+
+                Experience luxury shopping with style.
+
+            </p>
+
+            <div class="hero-buttons">
+
+                <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">
+                    Explore Collection
+                </button>
+
+                <a href="https://www.instagram.com/s.s.collection1023/" target="_blank">
+                    Instagram
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- PRODUCTS -->
+
+    <section id="products">
+
+        <h2>Featured Collection</h2>
+        <div class="search-box">
+
+        <input
         type="text"
-        id="name"
-        placeholder="Product Name"
-    >
+        id="searchInput"
+        placeholder="🔍 Search products..."
+        onkeyup="searchProducts()">
 
-    <input
-        type="number"
-        id="price"
-        placeholder="Product Price"
-        min="0"
-    >
+        </div>
 
-    <textarea
-        id="description"
-        rows="4"
-        placeholder="Product Description"
-    ></textarea>
+<div class="category-buttons">
 
-    <select id="category">
-        <option>Watch</option>
-        <option>Shoes</option>
-        <option>Slippers</option>
-        <option>Sunglasses</option>
-        <option>Bag</option>
-        <option>Fashion</option>
-    </select>
+        <button onclick="filterProducts('all',event)" class="active">
+        All Products
+        </button>
 
-    <button id="saveBtn" onclick="saveProduct()">
-        Add Product
+        <button onclick="filterProducts('watch',event)">
+        Watches
+        </button>
+
+        <button onclick="filterProducts('shoes',event)">
+        Shoes
+        </button>
+
+        <button onclick="filterProducts('slippers',event)">
+        Slippers
+        </button>
+
+        <button onclick="filterProducts('sunglasses',event)">
+        Sunglasses
+        </button>
+
+        <button onclick="filterProducts('bag',event)">
+        Bags
+        </button>
+
+        <button onclick="filterProducts('fashion',event)">
+        Fashion Wear
+        </button>
+
+        </div>
+
+        <!-- Firestore Products -->
+        <div class="products" id="productsContainer">
+
+        </div>
+
+    </section>
+
+    <!-- CART -->
+
+<section id="cart">
+
+    <h2>Shopping Cart</h2>
+
+    <div id="cartItems">
+        <p>No items added</p>
+    </div>
+
+    <h3 id="total">
+        Total ₹0
+    </h3>
+
+    <div class="checkout-form">
+
+        <input
+            type="text"
+            id="customerName"
+            placeholder="Full Name">
+
+        <input
+            type="tel"
+            id="customerPhone"
+            placeholder="Mobile Number">
+
+        <textarea
+            id="customerAddress"
+            placeholder="Delivery Address"></textarea>
+
+    </div>
+
+    <button onclick="checkout()">
+        Place Order
     </button>
 
-    <hr>
+</section>
 
-    <h2 class="section-title">📦 All Products</h2>
+    <!-- FOOTER -->
 
-    <div id="products"></div>
+    <footer>
 
-    <hr>
+        <p>Follow Us</p>
 
-    <h2 class="section-title">🛒 Customer Orders</h2>
+        <a href="https://www.instagram.com/s.s.collection1023/" target="_blank">
+            @s.s.collection1023
+        </a>
 
-    <div id="orders">
-        <p>No Orders Yet</p>
+    </footer>
+    <!-- QUICK VIEW -->
+
+    <div id="quickView" class="quick-view">
+
+        <div class="quick-content">
+
+            <span class="close-btn"
+            onclick="closeQuickView()">
+                ✖
+            </span>
+
+            <img id="quickImage">
+
+            <h2 id="quickName"></h2>
+
+            <h3 id="quickPrice"></h3>
+
+            <button id="quickCart">
+                🛒 Add To Cart
+            </button>
+
+        </div>
+
+    </div>
+    <!-- PRODUCT POPUP -->
+
+<div id="productPopup" class="popup" onclick="outsideClose(event)">
+
+    <div class="popup-content" onclick="event.stopPropagation()">
+
+        <span class="close" onclick="closePopup()">&times;</span>
+
+        <img id="popupImage">
+        <h2 id="popupName"></h2>
+        <h3 id="popupPrice"></h3>
+        <p id="popupCategory"></p>
+        <p id="popupDescription"></p>
+        <button id="popupCartBtn">
+            🛒 Add To Cart
+        </button>
+
     </div>
 
 </div>
+<button id="topBtn" onclick="topFunction()">
+    ↑
+</button>
 
-<script type="module" src="admin.js"></script>
+    <script type="module" src="script.js"></script>
 
 </body>
+
 </html>
