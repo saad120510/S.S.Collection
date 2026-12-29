@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saad120510.github.io/S.S.Collection/sitemap.xml
