@@ -1,8 +1,8 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -11,140 +11,142 @@
 <link rel="stylesheet" href="style.css">
 
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:Arial,sans-serif;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
 }
 
-body{
-
-background:#0f172a;
-padding:30px;
-color:white;
-
+body {
+    background: #0f172a;
+    padding: 30px;
+    color: white;
 }
 
-.admin{
-
-max-width:1200px;
-margin:auto;
-background:#1e293b;
-padding:30px;
-border-radius:18px;
-box-shadow:0 10px 30px rgba(0,0,0,.4);
-
+.admin {
+    max-width: 1200px;
+    margin: auto;
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.4);
 }
 
-h2{
-
-text-align:center;
-margin-bottom:25px;
-
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
 }
 
-.section-title{
-
-margin:35px 0 20px;
-
+.section-title {
+    margin: 35px 0 20px;
 }
 
-input,
-select,
-textarea{
-
-width:100%;
-padding:14px;
-margin:10px 0;
-border:none;
-border-radius:10px;
-background:#334155;
-color:white;
-font-size:15px;
-
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 10px;
+    background: #334155;
+    color: white;
+    font-size: 15px;
 }
 
-input::placeholder,
-textarea::placeholder{
-
-color:#cbd5e1;
-
+input::placeholder, textarea::placeholder {
+    color: #cbd5e1;
 }
 
-button{
-
-padding:13px;
-border:none;
-border-radius:10px;
-cursor:pointer;
-font-weight:bold;
-transition:.3s;
-
+button {
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .3s;
 }
 
-button:hover{
-
-transform:scale(1.03);
-
+button:hover {
+    transform: scale(1.03);
 }
 
-#saveBtn{
-
-width:100%;
-background:#16a34a;
-color:white;
-margin-top:10px;
-
+#saveBtn {
+    width: 100%;
+    background: #16a34a;
+    color: white;
+    margin-top: 10px;
 }
 
-.logout-btn{
-
-width:100%;
-background:#ef4444;
-color:white;
-margin-bottom:20px;
-
+.logout-btn {
+    width: 100%;
+    background: #ef4444;
+    color: white;
+    margin-bottom: 20px;
 }
 
-.product-card{
-
-background:#334155;
-padding:20px;
-border-radius:15px;
-margin:20px 0;
-box-shadow:0 5px 15px rgba(0,0,0,.3);
-
+.product-card {
+    background: #334155;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px 0;
+    box-shadow: 0 5px 15px rgba(0,0,0,.3);
 }
 
-.product-card img{
-
-width:120px;
-height:120px;
-object-fit:cover;
-border-radius:12px;
-display:block;
-margin:auto auto 15px;
-
+.product-card img {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 12px;
 }
 
-#products,
-#orders{
-
-margin-top:20px;
-
+.admin-image-gallery,
+.image-preview {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin: 15px 0;
 }
 
-hr{
-
-border:none;
-height:1px;
-background:#475569;
-margin:30px 0;
-
+.image-preview img {
+    width: 95px;
+    height: 95px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #cbd5e1;
 }
 
+#imageHelp {
+    display: block;
+    color: #cbd5e1;
+    font-size: 13px;
+    margin: 5px 0 10px;
+}
+
+#products, #orders {
+    margin-top: 20px;
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background: #475569;
+    margin: 30px 0;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 12px;
+    }
+
+    .admin {
+        padding: 18px;
+    }
+
+    .product-card {
+        padding: 15px;
+    }
+}
 </style>
 
 </head>
@@ -153,67 +155,72 @@ margin:30px 0;
 
 <div class="admin">
 
-<h2>🛍️ SS COLLECTION ADMIN PANEL</h2>
+    <h2>🛍️ SS COLLECTION ADMIN PANEL</h2>
 
-<button
-class="logout-btn"
-onclick="logout()">
-Logout
-</button>
+    <button class="logout-btn" onclick="logout()">
+        Logout
+    </button>
 
-<input type="file" id="image">
+    <input type="hidden" id="productId">
 
-<input type="hidden" id="productId">
+    <input
+        type="file"
+        id="image"
+        accept="image/*"
+        multiple
+    >
 
-<input
-type="text"
-id="name"
-placeholder="Product Name">
+    <small id="imageHelp">
+        Select multiple product photos. You can select several images together.
+    </small>
 
-<input
-type="number"
-id="price"
-placeholder="Product Price">
+    <div id="imagePreview" class="image-preview"></div>
 
-<textarea
-id="description"
-rows="4"
-placeholder="Product Description"></textarea>
+    <input
+        type="text"
+        id="name"
+        placeholder="Product Name"
+    >
 
-<select id="category">
+    <input
+        type="number"
+        id="price"
+        placeholder="Product Price"
+        min="0"
+    >
 
-<option>Watch</option>
-<option>Shoes</option>
-<option>Slippers</option>
-<option>Sunglasses</option>
-<option>Bag</option>
-<option>Fashion</option>
+    <textarea
+        id="description"
+        rows="4"
+        placeholder="Product Description"
+    ></textarea>
 
-</select>
+    <select id="category">
+        <option>Watch</option>
+        <option>Shoes</option>
+        <option>Slippers</option>
+        <option>Sunglasses</option>
+        <option>Bag</option>
+        <option>Fashion</option>
+    </select>
 
-<button
-id="saveBtn"
-onclick="saveProduct()">
-Add Product
-</button>
+    <button id="saveBtn" onclick="saveProduct()">
+        Add Product
+    </button>
 
-<hr>
+    <hr>
 
-<h2 class="section-title">📦 All Products</h2>
+    <h2 class="section-title">📦 All Products</h2>
 
-<div id="products">
+    <div id="products"></div>
 
-</div>
+    <hr>
 
-<hr>
+    <h2 class="section-title">🛒 Customer Orders</h2>
 
-<h2 class="section-title">🛒 Customer Orders</h2>
-
-<div id="orders">
-
-<p>No Orders Yet</p>
-
-</div>
+    <div id="orders">
+        <p>No Orders Yet</p>
+    </div>
 
 </div>
 
