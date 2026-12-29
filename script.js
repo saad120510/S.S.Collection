@@ -33,6 +33,7 @@ function escapeHTML(value = "") {
 // ADD TO CART
 // ===============================
 
+
 function addToCart(name, price, image) {
 
     const existingItem = cart.find(item => item.name === name);
@@ -49,7 +50,15 @@ function addToCart(name, price, image) {
     }
 
     showCart();
+
+    // Automatically scroll to Shopping Cart
+    document.getElementById("cart").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
 }
+
 
 // ===============================
 // SHOW CART
