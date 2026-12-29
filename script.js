@@ -59,7 +59,6 @@ function addToCart(name, price, image) {
 
 }
 
-
 // ===============================
 // SHOW CART
 // ===============================
