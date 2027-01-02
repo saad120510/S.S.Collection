@@ -499,8 +499,12 @@ async function loadProducts() {
 
         allProducts = [];
 
-        snapshot.forEach(productDoc => {
+        const newestFirst = [...snapshot.docs].sort((a, b) =>
+        (b.data().createdAt?.toMillis?.() || 0) -
+        (a.data().createdAt?.toMillis?.() || 0)
+        );
 
+        newestFirst.forEach(productDoc => {
             allProducts.push({
                 id: productDoc.id,
                 ...productDoc.data()
