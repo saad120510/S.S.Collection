@@ -508,7 +508,11 @@ async function loadProducts() {
             });
 
         });
-
+        
+         // Newest products first
+        allProducts.sort((a, b) =>
+            (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
+        );
         productsContainer.innerHTML = "";
 
         if (allProducts.length === 0) {
