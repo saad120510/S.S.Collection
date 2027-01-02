@@ -10,7 +10,7 @@ import {
 
 // ===============================
 // GLOBAL VARIABLES
-// ================================
+// ===============================
 
 let cart = [];
 let allProducts = [];
@@ -398,7 +398,7 @@ function filterProducts(category, event) {
         if (category === "all" ||
             card.classList.contains(category)) {
 
-            card.style.display = "block";
+            card.style.display = "";
 
         } else {
 
@@ -434,8 +434,7 @@ function searchProducts() {
             .innerText.toLowerCase();
 
         card.style.display =
-            name.includes(value) ? "block" : "none";
-
+            name.includes(value) ? "" : "none";
     });
 
 }
@@ -508,11 +507,12 @@ async function loadProducts() {
             });
 
         });
-        
-         // Newest products first
+
+        // Newest products first
         allProducts.sort((a, b) =>
             (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0)
         );
+
         productsContainer.innerHTML = "";
 
         if (allProducts.length === 0) {
