@@ -532,9 +532,20 @@ async function loadProducts() {
             const imageBox = document.createElement("div");
             imageBox.className = "image-box";
 
-            const badge = document.createElement("span");
-            badge.className = "badge";
-            badge.innerText = "NEW";
+                const badge = document.createElement("span");
+                badge.className = "badge";
+                badge.innerText = "NEW";
+
+                // Show NEW only for today and the 2 days before
+                const addedDate = product.createdAt?.toDate?.();
+                let isNew = false;
+
+                if (addedDate) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    addedDate.setHours(0, 0, 0, 0);
+                    isNew = Math.round((today - addedDate) / 86400000) <= 2;
+                }
 
             const wishlist = document.createElement("button");
             wishlist.className = "wishlist-btn";
@@ -558,7 +569,11 @@ async function loadProducts() {
                 );
             });
 
-            imageBox.append(badge, wishlist, image);
+            imageBox.append(wishlist, image);
+
+            if (isNew) {
+                imageBox.prepend(badge);
+            }
 
             const content = document.createElement("div");
             content.className = "card-content";
